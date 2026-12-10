@@ -1,0 +1,121 @@
+"use client";
+
+import { useEffect, useRef, useState, type RefObject } from "react";
+
+/* ------------------------------------------------------------------ */
+/* One shared scroll signal for every effect: no per-component scroll  */
+/* listeners, no React re-renders on scroll.                           */
+/* ------------------------------------------------------------------ */
+
+export type ScrollState = { y: number; v: number };
+type Sub = (s: ScrollState) => void;
+
+const subs = new Set<Sub>();
+const state: ScrollState = { y: 0, v: 0 };
+
+export function emitScroll(y: number, v: number) {
+  state.y = y;
+  state.v = v;
+  subs.forEach((fn) => fn(state));
+}
+
+export function onScroll(fn: Sub) {
+  subs.add(fn);
+  fn(state);
+  return () => {
+    subs.delete(fn);
+  };
+}
+
+export function getScroll() {
+  return state;
+}
+
+/* Pointer, normalised to -1..1 from viewport centre. */
+export const pointer = { x: 0, y: 0, px: 0, py: 0, active: false };
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      pointer.px = e.clientX;
+      pointer.py = e.clientY;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      pointer.active = true;
+    },
+    { passive: true },
+  );
+}
+
+export const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+export const isCoarse = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+
+/** Device pixel ratio capped for speed (phones report 3+). */
+export const dpr = () => (typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio || 1, isCoarse() ? 1.5 : 2));
+
+/** True while the element is on (or near) screen. */
+export function useInView<T extends Element>(ref: RefObject<T | null>, margin = "200px") {
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margin]);
+  return inView;
+}
+
+/**
+ * A requestAnimationFrame loop that only runs while `active` is true.
+ * The callback gets elapsed seconds and the frame delta.
+ */
+export function useLoop(active: boolean, cb: (t: number, dt: number) => void) {
+  const cbRef = useRef(cb);
+  cbRef.current = cb;
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    let last = performance.now();
+    const start = last;
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      cbRef.current((now - start) / 1000, dt);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+}
+
+/** Progress (0..1) of an element scrolling through the viewport. */
+export function sectionProgress(el: Element, mode: "through" | "sticky" = "through") {
+  const r = el.getBoundingClientRect();
+  const vh = window.innerHeight;
+  if (mode === "sticky") {
+    // 0 when the top hits the viewport top, 1 when the bottom hits the viewport bottom
+    const total = r.height - vh;
+    return total <= 0 ? 0 : clamp(-r.top / total, 0, 1);
+  }
+  return clamp((vh - r.top) / (vh + r.height), 0, 1);
+}
+
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/** Load an image with CORS so canvas can read its pixels. */
+export function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.onload = () => res(img);
+    img.onerror = rej;
+    img.src = src;
+  });
+}
