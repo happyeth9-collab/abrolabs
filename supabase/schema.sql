@@ -127,5 +127,14 @@ create policy "admin upload media" on storage.objects for insert with check (buc
 create policy "admin update media" on storage.objects for update using (bucket_id = 'media' and public.is_admin());
 create policy "admin delete media" on storage.objects for delete using (bucket_id = 'media' and public.is_admin());
 
+-- Table privileges for the API roles. Row Level Security above still decides
+-- which rows each role can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.site_settings, public.services, public.projects, public.team_members to anon, authenticated;
+grant insert on public.messages to anon, authenticated;
+grant select, insert, update, delete on public.site_settings, public.services, public.projects, public.team_members, public.messages to authenticated;
+grant select on public.admins to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+
 -- After creating your user in Authentication → Users, make it an admin:
 -- insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
