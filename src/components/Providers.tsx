@@ -1,9 +1,11 @@
 "use client";
 
 import Lenis from "lenis";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { DICTS, type Dict } from "@/lib/i18n";
 import { emitScroll, reducedMotion } from "@/lib/motion";
+import { scanReveals } from "@/lib/reveal";
 import type { Lang } from "@/lib/types";
 
 type LangCtx = { lang: Lang; t: Dict; setLang: (l: Lang) => void };
@@ -45,6 +47,19 @@ export function Providers({ children }: { children: ReactNode }) {
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     return () => lenis.destroy();
   }, []);
+
+  // Scroll reveals: rescan after every navigation (content can stream in late)
+  const path = usePathname();
+  useEffect(() => {
+    const raf = requestAnimationFrame(scanReveals);
+    const t1 = setTimeout(scanReveals, 400);
+    const t2 = setTimeout(scanReveals, 1500);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, [path]);
 
   return <Ctx.Provider value={{ lang, t: DICTS[lang], setLang }}>{children}</Ctx.Provider>;
 }

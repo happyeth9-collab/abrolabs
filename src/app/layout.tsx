@@ -4,10 +4,11 @@ import { Providers } from "@/components/Providers";
 import { getSiteData } from "@/lib/data";
 import "./globals.css";
 
-const display = Unbounded({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-display", display: "swap" });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-body", display: "swap" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono", display: "swap" });
-const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], weight: ["400", "500", "600"], variable: "--font-ethiopic", display: "swap", preload: false });
+// All four are variable fonts: one file per family covers every weight.
+const display = Unbounded({ subsets: ["latin"], variable: "--font-display", display: "swap" });
+const body = Manrope({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap", preload: false });
+const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], variable: "--font-ethiopic", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://abrolabs.vercel.app"),
@@ -24,10 +25,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07080d",
+  themeColor: "#f6f5f1",
   width: "device-width",
   initialScale: 1,
 };
+
+const THEME_BOOT = `try{var t=localStorage.getItem("abro-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { settings } = await getSiteData();
@@ -38,7 +41,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } as React.CSSProperties;
 
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${ethiopic.variable}`} style={vars}>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${display.variable} ${body.variable} ${mono.variable} ${ethiopic.variable}`}
+      style={vars}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Apply a saved dark/light choice before first paint (no flash). Light is the default. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} />
+      </head>
       <body>
         <Providers>{children}</Providers>
       </body>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { drawMark } from "@/lib/mark";
-import { clamp, dpr, ease, isCoarse, loadImage, pointer, reducedMotion, useInView, useLoop } from "@/lib/motion";
+import { clamp, dpr, ease, isCoarse, loadImage, pointer, reducedMotion, useInView, useLoop, useNear } from "@/lib/motion";
 
 type Props = { src?: string; colors: [string, string]; className?: string; label?: string };
 
@@ -16,6 +16,7 @@ export default function ParticlePortrait({ src, colors, className, label }: Prop
   const wrap = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const inView = useInView(wrap, "0px");
+  const near = useNear(wrap);
   const P = useRef({
     n: 0,
     x: new Float32Array(0),
@@ -35,15 +36,20 @@ export default function ParticlePortrait({ src, colors, className, label }: Prop
   });
 
   useEffect(() => {
+    if (!near) return;
     let alive = true;
     const el = wrap.current!;
+    let lastKey = "";
     const build = async () => {
       const source = src ? await loadImage(src).catch(() => null) : null;
       if (!alive) return;
       const s = P.current;
-      const r = Math.min(dpr(), 1.5);
+      const r = Math.min(dpr(), 1.25);
       const w = Math.round(el.clientWidth * r);
       const h = Math.round(el.clientHeight * r);
+      const key = `${w}x${h}`;
+      if (key === lastKey) return;
+      lastKey = key;
       const c = cv.current!;
       c.width = w;
       c.height = h;
@@ -101,13 +107,18 @@ export default function ParticlePortrait({ src, colors, className, label }: Prop
       }
     };
     build();
-    const ro = new ResizeObserver(() => build());
+    let tm: ReturnType<typeof setTimeout>;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(tm);
+      tm = setTimeout(build, 150);
+    });
     ro.observe(el);
     return () => {
       alive = false;
+      clearTimeout(tm);
       ro.disconnect();
     };
-  }, [src, colors]);
+  }, [src, colors, near]);
 
   useLoop(inView, (time) => {
     const s = P.current;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { MARK, STROKE, pieceCenter, pieceDir, piecePath } from "@/lib/mark";
-import { clamp, isCoarse, onScroll, reducedMotion, sectionProgress } from "@/lib/motion";
+import { clamp, isCoarse, onScroll, reducedMotion } from "@/lib/motion";
 import { useLang } from "../Providers";
 
 // Per-piece spin and how far it travels (in viewBox units)
@@ -26,8 +26,10 @@ export default function ExplodedView() {
       const el = sec.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      if (r.bottom < -100 || r.top > window.innerHeight + 100) return;
-      const p = sectionProgress(el, "sticky");
+      const vh = window.innerHeight;
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const total = r.height - vh;
+      const p = total <= 0 ? 0 : clamp(-r.top / total, 0, 1);
       if (Math.abs(p - last) < 0.0005) return;
       last = p;
       // apart in the middle of the scroll, together at both ends
@@ -59,7 +61,7 @@ export default function ExplodedView() {
     <section ref={sec} className="exploded" id="process">
       <div className="exploded__sticky">
         <div className="exploded__head">
-          <span className="mono">EXP—02 / {t.exploded.label}</span>
+          <span className="mono">02 / {t.exploded.label}</span>
           <span className="mono exploded__meter">
             <span className="exploded__bar">
               <span ref={bar} />
@@ -77,12 +79,12 @@ export default function ExplodedView() {
               </linearGradient>
             </defs>
             {/* faint ghost of the assembled mark */}
-            <g opacity="0.08">
+            <g opacity="0.18">
               {MARK.map((p) =>
                 p.kind === "node" ? (
-                  <circle key={p.id} cx={p.cx} cy={p.cy} r={p.r} fill="none" stroke="#fff" strokeWidth="0.6" strokeDasharray="2 3" />
+                  <circle key={p.id} cx={p.cx} cy={p.cy} r={p.r} fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="2 3" />
                 ) : (
-                  <path key={p.id} d={piecePath(p)!} fill="none" stroke="#fff" strokeWidth="0.6" strokeDasharray="2 3" />
+                  <path key={p.id} d={piecePath(p)!} fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="2 3" />
                 ),
               )}
             </g>

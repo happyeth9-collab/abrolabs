@@ -6,13 +6,14 @@ import { dpr, isCoarse, reducedMotion, useInView, useLoop } from "@/lib/motion";
 import { useLang } from "../Providers";
 
 const RAMP = " .,:;-=+*xoX#%@";
-const FPS = 24;
+const FPS = 20;
 
 type Props = { src?: string; colors: [string, string] };
 
 /**
- * Any video (or the built-in generative clip, or your webcam) redrawn
- * as text characters, one frame at a time.
+ * The CCTV section: a "live feed" (an uploaded install clip, the built-in
+ * animation, or the visitor's own webcam) redrawn as text characters,
+ * with a recorder-style overlay.
  */
 export default function AsciiVideo({ src, colors }: Props) {
   const { t } = useLang();
@@ -31,10 +32,13 @@ export default function AsciiVideo({ src, colors }: Props) {
     const resize = () => {
       const s = g.current;
       const r = dpr();
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w === s.w && h === s.h && r === s.r && s.sample) return;
       s.r = r;
-      s.w = el.clientWidth;
-      s.h = el.clientHeight;
-      const fs = isCoarse() || s.w < 700 ? 8 : 11;
+      s.w = w;
+      s.h = h;
+      const fs = isCoarse() || s.w < 700 ? 9 : 13;
       s.cw = fs * 0.6;
       s.lh = fs * 1.05;
       s.cols = Math.floor(s.w / s.cw);
@@ -47,19 +51,23 @@ export default function AsciiVideo({ src, colors }: Props) {
       const mono = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace";
       ctx.font = `${fs}px ${mono}, monospace`;
       ctx.textBaseline = "top";
-      const grad = ctx.createLinearGradient(0, 0, s.w, s.h);
-      grad.addColorStop(0, colors[0]);
-      grad.addColorStop(0.5, "#eceae4");
-      grad.addColorStop(1, colors[1]);
-      ctx.fillStyle = grad;
+      // plain white glyphs; the section's CSS overlay tints them with the brand gradient
+      ctx.fillStyle = "#fff";
       s.sample = s.sample ?? document.createElement("canvas");
       s.sample.width = s.cols;
       s.sample.height = s.rows;
     };
     resize();
-    const ro = new ResizeObserver(resize);
+    let tm: ReturnType<typeof setTimeout>;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(tm);
+      tm = setTimeout(resize, 150);
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      clearTimeout(tm);
+      ro.disconnect();
+    };
   }, [colors]);
 
   // Optional uploaded video
@@ -118,7 +126,7 @@ export default function AsciiVideo({ src, colors }: Props) {
     const sm = s.sample;
     if (!ctx || !sm || !s.cols) return;
     s.acc += dt;
-    if (s.acc < 1 / FPS) return;
+    if (s.acc < 1 / (isCoarse() ? 12 : FPS)) return;
     s.acc = 0;
     s.frame++;
     s.reveal = Math.min(1, s.reveal + 0.035);
@@ -160,7 +168,7 @@ export default function AsciiVideo({ src, colors }: Props) {
       ctx.fillText(line, 0, y * s.lh);
     }
     if (hud.current)
-      hud.current.textContent = `FRAME ${String(s.frame).padStart(5, "0")} · ${FPS}FPS · ${s.cols}×${s.rows} · ${cam ? "CAM" : v ? "VIDEO" : "GEN"}`;
+      hud.current.textContent = `${cam ? "YOUR CAM" : "CAM 01"} · ● REC · ${new Date().toLocaleString("sv-SE").slice(0, 19)}`;
   });
 
   return (

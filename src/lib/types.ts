@@ -16,9 +16,6 @@ export type Settings = {
   youtube: string;
   /** Video redrawn as ASCII. Empty = built-in generative animation. */
   ascii_video_url: string;
-  /** Flat photo + grayscale depth map (white = near). Empty = built-in scene. */
-  depth_image_url: string;
-  depth_map_url: string;
   /** Photo for the particle portrait. Empty = logo mark. */
   portrait_url: string;
   /** Brand colors, editable from the dashboard. */
@@ -36,7 +33,6 @@ export type SectionKey =
   | "beforeAfter"
   | "work"
   | "ascii"
-  | "depth"
   | "team"
   | "contact";
 

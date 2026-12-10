@@ -25,7 +25,7 @@ export default function TeamPage({ data }: { data: SiteData }) {
       <main className="teampage">
         <section className="teampage__hero">
           <div className="teampage__intro">
-            <p className="mono">EXP—T / {t.team.label}</p>
+            <p className="mono">{t.team.label}</p>
             <h1 className="teampage__title">{t.team.title}</h1>
             <p className="teampage__sub">{t.team.sub}</p>
             <Link href="/" className="link-arrow">

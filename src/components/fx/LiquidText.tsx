@@ -92,7 +92,9 @@ export default function LiquidText({ lines, colors, className }: Props) {
       };
       quad.gl.uniform3f(quad.uniform("uA"), ...rgb(colors[0]));
       quad.gl.uniform3f(quad.uniform("uB"), ...rgb(colors[1]));
-      quad.gl.uniform3f(quad.uniform("uInk"), 0.925, 0.918, 0.894);
+      // ink follows the theme (dark text on paper, light text in dark mode)
+      const ink = css.getPropertyValue("--ink").trim() || "#0f111a";
+      quad.gl.uniform3f(quad.uniform("uInk"), ...rgb(ink.length === 4 ? "#" + [...ink.slice(1)].map((ch) => ch + ch).join("") : ink));
       draw(0);
     };
     const draw = (t: number) => {
@@ -106,6 +108,7 @@ export default function LiquidText({ lines, colors, className }: Props) {
     (canvas as unknown as { __draw: typeof draw }).__draw = draw;
 
     paint();
+    window.addEventListener("abro-theme", paint);
     let tm: ReturnType<typeof setTimeout>;
     const ro = new ResizeObserver(() => {
       clearTimeout(tm);
@@ -113,6 +116,7 @@ export default function LiquidText({ lines, colors, className }: Props) {
     });
     ro.observe(wrap.current!);
     return () => {
+      window.removeEventListener("abro-theme", paint);
       ro.disconnect();
       quad.destroy();
       q.current = null;

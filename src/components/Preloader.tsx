@@ -20,8 +20,8 @@ export default function Preloader() {
     }
     document.documentElement.classList.add("is-loading");
     const start = performance.now();
-    const MIN = 1600;
-    const MAX = 3200;
+    const MIN = 900;
+    const MAX = 2200;
     let loaded = document.readyState === "complete";
     const onLoad = () => (loaded = true);
     window.addEventListener("load", onLoad);

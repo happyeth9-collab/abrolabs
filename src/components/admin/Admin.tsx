@@ -35,10 +35,8 @@ const SETTINGS_FIELDS: { title: string; fields: Field[] }[] = [
   {
     title: "Effects media",
     fields: [
-      { key: "ascii_video_url", label: "ASCII section video", type: "video", hint: "Short loop (5–15 s, under 8 MB, MP4). High contrast works best. Empty = built-in animation." },
+      { key: "ascii_video_url", label: "CCTV section video", type: "video", hint: "A short clip from one of your real camera installs (5–15 s, under 8 MB, MP4). It is shown drawn in text. Empty = built-in animation." },
       { key: "portrait_url", label: "Particle portrait photo", type: "image", hint: "A portrait on a dark or plain background. Empty = first leader's photo, then the logo." },
-      { key: "depth_image_url", label: "3D parallax: photo", type: "image" },
-      { key: "depth_map_url", label: "3D parallax: depth map", type: "image", hint: "Same size as the photo, grayscale: white = near, black = far. Make one free at huggingface.co/spaces (search “Depth Anything”)." },
     ],
   },
   {
@@ -52,15 +50,14 @@ const SETTINGS_FIELDS: { title: string; fields: Field[] }[] = [
 ];
 
 const SECTION_LABELS: Record<SectionKey, string> = {
-  liquid: "01 Liquid manifesto",
-  exploded: "02 Exploded view",
-  services: "03 Services accordion",
-  beforeAfter: "04 Before / after",
-  work: "05 Spiral gallery",
-  ascii: "06 ASCII video",
-  depth: "07 3D depth parallax",
-  team: "08 Team point cloud",
-  contact: "09 Contact",
+  liquid: "01 Manifesto",
+  exploded: "02 How we build",
+  services: "03 Services",
+  beforeAfter: "04 Idea → product",
+  work: "05 Projects",
+  ascii: "06 CCTV & security",
+  team: "07 Team",
+  contact: "08 Contact",
 };
 
 export default function Admin() {

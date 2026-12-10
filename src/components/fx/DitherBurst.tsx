@@ -39,6 +39,8 @@ export default function DitherBurst({ colors, src, className }: Props) {
     lmy: 0,
     drawn: false,
     vel: 0,
+    secH: 0,
+    gone: false,
   });
 
   // Build the dot field
@@ -118,6 +120,7 @@ export default function DitherBurst({ colors, src, className }: Props) {
         st.sp[i] = 0.35 + Math.random() * Math.random() * 1.4;
       }
       st.drawn = false;
+      st.secH = 0;
       st.styles = Array.from({ length: BUCKETS }, (_, i) => mix(colors[0], colors[1], i / (BUCKETS - 1)));
     };
 
@@ -138,7 +141,7 @@ export default function DitherBurst({ colors, src, className }: Props) {
   useEffect(() => {
     return onScroll(({ y, v }) => {
       const st = s.current;
-      const h = wrap.current?.closest("section")?.clientHeight ?? window.innerHeight;
+      const h = (st.secH ||= wrap.current?.closest("section")?.clientHeight ?? window.innerHeight);
       st.target = clamp(y / (h * 0.8), 0, 1);
       st.vel = v;
     });
@@ -150,6 +153,20 @@ export default function DitherBurst({ colors, src, className }: Props) {
     if (!ctx || !st.n) return;
     st.burst += (st.target - st.burst) * (reducedMotion() ? 1 : 0.14);
     const b = ease(st.burst);
+
+    // Fully burst and faded out: clear once, then do nothing until it comes back
+    if (st.burst > 0.995) {
+      if (!st.gone) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.current!.width, canvas.current!.height);
+        st.gone = true;
+      }
+      return;
+    }
+    if (st.gone) {
+      st.gone = false;
+      st.drawn = false;
+    }
 
     const rect = canvas.current!.getBoundingClientRect();
     const mx = pointer.px - rect.left;

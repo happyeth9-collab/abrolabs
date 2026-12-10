@@ -19,7 +19,6 @@ import VenomButton from "./fx/VenomButton";
 // Heavier canvases load only in the browser, after the first paint
 const LiquidText = dynamic(() => import("./fx/LiquidText"), { ssr: false });
 const AsciiVideo = dynamic(() => import("./fx/AsciiVideo"), { ssr: false });
-const DepthParallax = dynamic(() => import("./fx/DepthParallax"), { ssr: false });
 const ParticlePortrait = dynamic(() => import("./fx/ParticlePortrait"), { ssr: false });
 
 export default function Home({ data }: { data: SiteData }) {
@@ -95,7 +94,7 @@ export default function Home({ data }: { data: SiteData }) {
         {/* ─────────────── LIQUID ─────────────── */}
         {on.liquid && (
           <section className="sec sec--liquid">
-            <SectionHead index="01" label={t.liquid.label} aside="LIQUID · v = scroll" />
+            <SectionHead index="01" label={t.liquid.label} />
             <LiquidText lines={liquidLines} colors={colors} className="liquid" />
             <div className="facts">
               {t.facts.map(([n, l]) => (
@@ -122,7 +121,7 @@ export default function Home({ data }: { data: SiteData }) {
         {/* ─────────────── BEFORE / AFTER ─────────────── */}
         {on.beforeAfter && (
           <section className="sec">
-            <SectionHead index="04" label={t.ba.label} title={t.ba.title} aside="DRAG ⟷" />
+            <SectionHead index="04" label={t.ba.label} title={t.ba.title} desc={t.ba.desc} />
             <BeforeAfter />
           </section>
         )}
@@ -143,26 +142,23 @@ export default function Home({ data }: { data: SiteData }) {
           </section>
         )}
 
-        {/* ─────────────── ASCII ─────────────── */}
+        {/* ─────────────── CCTV (ASCII live feed) ─────────────── */}
         {on.ascii && (
           <section className="sec">
-            <SectionHead index="06" label={t.ascii.label} title={t.ascii.title} aside="RAMP · .,:;-=+*xoX#%@" />
+            <SectionHead index="06" label={t.ascii.label} title={t.ascii.title} desc={t.ascii.desc} aside="● REC" />
             <AsciiVideo src={S.ascii_video_url || undefined} colors={colors} />
-          </section>
-        )}
-
-        {/* ─────────────── DEPTH ─────────────── */}
-        {on.depth && (
-          <section className="sec">
-            <SectionHead index="07" label={t.depth.label} title={t.depth.title} aside="2D → 2.5D" />
-            <DepthParallax image={S.depth_image_url || undefined} depth={S.depth_map_url || undefined} colors={colors} />
+            <div className="sec__cta">
+              <Link href="/work?cat=cctv" className="btn btn--ghost">
+                {t.ascii.cta} <span aria-hidden>→</span>
+              </Link>
+            </div>
           </section>
         )}
 
         {/* ─────────────── TEAM ─────────────── */}
         {on.team && (
           <section className="sec team-teaser">
-            <SectionHead index="08" label={t.team.label} aside="POINT CLOUD · 3D" />
+            <SectionHead index="07" label={t.team.label} />
             <div className="team-teaser__grid">
               <ParticlePortrait
                 src={S.portrait_url || leaders[0]?.photo_url || undefined}
@@ -192,7 +188,7 @@ export default function Home({ data }: { data: SiteData }) {
         {/* ─────────────── CONTACT ─────────────── */}
         {on.contact && (
           <section className="sec contact" id="contact">
-            <SectionHead index="09" label={t.contact.label} aside="OPEN CHANNEL" />
+            <SectionHead index="08" label={t.contact.label} />
             <div className="contact__grid">
               <div>
                 <h2 className="contact__title">{t.contact.title}</h2>

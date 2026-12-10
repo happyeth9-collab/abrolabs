@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 
-export function SectionHead({ index, label, title, aside }: { index: string; label: string; title?: ReactNode; aside?: ReactNode }) {
+export function SectionHead({ index, label, title, aside, desc }: { index: string; label: string; title?: ReactNode; aside?: ReactNode; desc?: ReactNode }) {
   return (
     <header className="shead">
       <div className="shead__row">
-        <span className="mono shead__idx">EXP—{index}</span>
+        <span className="mono shead__idx">{index}</span>
         <span className="mono">{label}</span>
         <span className="shead__line" />
         {aside && <span className="mono shead__aside">{aside}</span>}
       </div>
       {title && <h2 className="shead__title">{title}</h2>}
+      {desc && <p className="shead__desc">{desc}</p>}
     </header>
   );
 }

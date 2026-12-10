@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
-import { clamp, dpr, isCoarse, pointer, reducedMotion, useInView, useLoop } from "@/lib/motion";
+import { clamp, dpr, isCoarse, pointer, reducedMotion, themeInk, useInView, useLoop } from "@/lib/motion";
 
 const PAD = 220;
 const COUNT = 9;
@@ -13,7 +13,7 @@ type Props = { href: string; children: ReactNode; colors: [string, string]; clas
 /**
  * A button that grows tendrils toward the cursor and grabs it when you
  * get close. While it's engaged the whole page darkens around it
- * (via --venom on <html>).
+ * (the fixed .venom-veil layer; only it is restyled, never <html>).
  */
 export default function VenomButton({ href, children, colors, className = "" }: Props) {
   const wrap = useRef<HTMLSpanElement>(null);
@@ -27,25 +27,38 @@ export default function VenomButton({ href, children, colors, className = "" }: 
     h: 0,
     r: 1,
     init: false,
+    cleared: false,
+    last: "",
+    veil: null as HTMLElement | null,
   });
 
   useEffect(() => {
     const el = wrap.current!;
     const resize = () => {
       const st = s.current;
-      st.r = dpr();
-      st.w = el.offsetWidth + PAD * 2;
-      st.h = el.offsetHeight + PAD * 2;
+      const r = dpr();
+      const w = el.offsetWidth + PAD * 2;
+      const h = el.offsetHeight + PAD * 2;
+      // resizing a canvas clears and reallocates it — only do it on real changes
+      if (w === st.w && h === st.h && r === st.r) return;
+      st.r = r;
+      st.w = w;
+      st.h = h;
       const c = cv.current!;
-      c.width = Math.round(st.w * st.r);
-      c.height = Math.round(st.h * st.r);
+      c.width = Math.round(w * r);
+      c.height = Math.round(h * r);
+      st.cleared = false;
     };
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     return () => {
       ro.disconnect();
-      document.documentElement.style.setProperty("--venom", "0");
+      const veil = document.querySelector<HTMLElement>(".venom-veil");
+      if (veil) {
+        veil.style.opacity = "0";
+        veil.style.visibility = "hidden";
+      }
     };
   }, []);
 
@@ -70,20 +83,36 @@ export default function VenomButton({ href, children, colors, className = "" }: 
     st.e += (target - st.e) * 0.08;
     const e = st.e;
 
-    const root = document.documentElement.style;
-    if (!coarse) {
-      root.setProperty("--venom", e.toFixed(3));
-      root.setProperty("--vx", `${pointer.px}px`);
-      root.setProperty("--vy", `${pointer.py}px`);
+    const eStr = e < 0.01 ? "0" : e.toFixed(2);
+    if (eStr !== st.last) {
+      st.last = eStr;
+      el.style.setProperty("--e", eStr);
+      if (!coarse) {
+        const veil = (st.veil ??= document.querySelector<HTMLElement>(".venom-veil"));
+        if (veil) {
+          veil.style.opacity = String(+eStr * 0.85);
+          veil.style.visibility = eStr === "0" ? "hidden" : "visible";
+        }
+      }
     }
-    el.style.setProperty("--e", e.toFixed(3));
+    if (!coarse && st.veil && eStr !== "0") {
+      st.veil.style.setProperty("--vx", `${pointer.px}px`);
+      st.veil.style.setProperty("--vy", `${pointer.py}px`);
+    }
 
-    ctx.setTransform(st.r, 0, 0, st.r, 0, 0);
-    ctx.clearRect(0, 0, st.w, st.h);
     if (e < 0.01) {
+      // nothing to draw: clear once, then idle
+      if (st.init || !st.cleared) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, c.width, c.height);
+        st.cleared = true;
+      }
       st.init = false;
       return;
     }
+    st.cleared = false;
+    ctx.setTransform(st.r, 0, 0, st.r, 0, 0);
+    ctx.clearRect(0, 0, st.w, st.h);
 
     const grabbed = dist < 30 && !coarse;
     for (let i = 0; i < COUNT; i++) {
@@ -177,12 +206,12 @@ function drawTendril(
   const g = ctx.createLinearGradient(ax, ay, tx, ty);
   g.addColorStop(0, colors[1]);
   g.addColorStop(0.6, colors[0]);
-  g.addColorStop(1, "rgba(236,234,228,0.9)");
+  g.addColorStop(1, themeInk());
   ctx.fillStyle = g;
   ctx.fill();
   // glowing tip
   ctx.beginPath();
   ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
-  ctx.fillStyle = "#eceae4";
+  ctx.fillStyle = themeInk();
   ctx.fill();
 }

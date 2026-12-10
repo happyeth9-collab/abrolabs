@@ -57,7 +57,7 @@ export default function WorkIndex({ data }: { data: SiteData }) {
     <>
       <main className="workpage">
         <section className="workpage__hero">
-          <p className="mono">EXP—W / {t.work.label}</p>
+          <p className="mono">{t.work.label}</p>
           <h1 className="workpage__title">{t.work.allTitle}</h1>
           <p className="workpage__sub">{t.work.allSub}</p>
         </section>
