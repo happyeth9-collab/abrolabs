@@ -54,6 +54,18 @@ html[data-theme="dark"],
 html[data-theme="dark"] {
   color-scheme: dark;
 }
+/* `color` is inherited as a resolved value, so dark surfaces must set it
+   themselves or they keep the page's dark text */
+.ba__tag,
+.ba__drag,
+.ascii,
+.accordion__panel,
+.lightbox,
+.person__id,
+.spiral__badge--service,
+.project__video {
+  color: var(--ink);
+}
 /* smooth cross-fade only while the toggle is pressed */
 html.theme-switching,
 html.theme-switching * {
