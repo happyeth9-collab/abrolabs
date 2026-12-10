@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+
+[build.environment]
+  # These two values are public by design (the Supabase URL and the
+  # publishable key are sent to every visitor's browser; Row Level Security
+  # protects the data). Only these keys are skipped: the scanner still checks
+  # everything else, so a real secret would still stop the build.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
