@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { socialUrl } from "@/lib/social";
 import type { Settings } from "@/lib/types";
 import LogoMark from "./LogoMark";
 import { useLang } from "./Providers";
 import { SocialIcon } from "./Section";
 
-export const SOCIALS = ["telegram", "tiktok", "facebook", "instagram", "linkedin", "youtube"] as const;
+export const SOCIALS = ["telegram", "tiktok", "facebook", "instagram", "linkedin", "youtube", "github"] as const;
 const SOCIAL_LABEL: Record<(typeof SOCIALS)[number], string> = {
   telegram: "Telegram",
   tiktok: "TikTok",
@@ -14,14 +15,17 @@ const SOCIAL_LABEL: Record<(typeof SOCIALS)[number], string> = {
   instagram: "Instagram",
   linkedin: "LinkedIn",
   youtube: "YouTube",
+  github: "GitHub",
 };
 
 export function Socials({ settings, className = "" }: { settings: Settings; className?: string }) {
   return (
     <ul className={`socials ${className}`}>
-      {SOCIALS.filter((k) => settings[k]).map((k) => (
+      {SOCIALS.map((k) => [k, socialUrl(k, settings[k])] as const)
+        .filter(([, url]) => url)
+        .map(([k, url]) => (
         <li key={k}>
-          <a href={settings[k]} target="_blank" rel="noreferrer" aria-label={k}>
+          <a href={url!} target="_blank" rel="noreferrer" aria-label={SOCIAL_LABEL[k]}>
             <SocialIcon name={k} />
             <span>{SOCIAL_LABEL[k]}</span>
           </a>

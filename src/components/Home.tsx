@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo } from "react";
+import { socialUrl } from "@/lib/social";
 import type { SiteData } from "@/lib/types";
 import { pick } from "@/lib/types";
 import ContactForm from "./ContactForm";
@@ -230,7 +231,7 @@ export default function Home({ data }: { data: SiteData }) {
                 <p className="mono contact__label">{t.contact.or}</p>
                 <Socials settings={S} className="socials--big" />
                 <div className="contact__venom">
-                  <VenomButton href={S.telegram || `tel:${tel}`} colors={colors}>
+                  <VenomButton href={socialUrl("telegram", S.telegram) || `tel:${tel}`} colors={colors}>
                     Telegram
                   </VenomButton>
                 </div>

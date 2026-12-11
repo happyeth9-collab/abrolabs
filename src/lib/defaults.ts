@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: Settings = {
   instagram: "",
   linkedin: "",
   youtube: "",
+  github: "",
   ascii_video_url: "",
   portrait_url: "",
   accent: "#2563ff",

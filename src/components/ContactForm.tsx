@@ -1,5 +1,6 @@
 "use client";
 
+import { socialUrl } from "@/lib/social";
 import { useState } from "react";
 import { getBrowserClient } from "@/lib/supabase";
 import type { Service, Settings } from "@/lib/types";
@@ -25,7 +26,7 @@ export default function ContactForm({ services, settings }: { services: Service[
     if (!sb) {
       // No database yet: hand the message to Telegram instead
       const text = encodeURIComponent(`${row.name} (${row.contact})\n${row.service}\n\n${row.message}`);
-      window.open(`${settings.telegram || "https://t.me/abrolabs"}?text=${text}`, "_blank");
+      window.open(`${socialUrl("telegram", settings.telegram) || "https://t.me/abrolabs"}?text=${text}`, "_blank");
       setState("sent");
       return;
     }
@@ -39,15 +40,19 @@ export default function ContactForm({ services, settings }: { services: Service[
 
   return (
     <form className="form" onSubmit={submit}>
+      <div className="form__head">
+        <h3 className="form__title">{t.contact.formTitle}</h3>
+        <p className="form__sub">{t.contact.formSub}</p>
+      </div>
       <label className="field">
         <span className="mono">01 · {t.contact.name}</span>
-        <input name="name" required maxLength={120} autoComplete="name" />
+        <input name="name" required maxLength={120} autoComplete="name" placeholder={t.contact.namePh} />
       </label>
       <label className="field">
         <span className="mono">02 · {t.contact.contact}</span>
-        <input name="contact" required maxLength={160} autoComplete="tel" />
+        <input name="contact" required maxLength={160} autoComplete="tel" placeholder={t.contact.contactPh} />
       </label>
-      <label className="field">
+      <label className="field field--wide">
         <span className="mono">03 · {t.contact.service}</span>
         <select name="service" defaultValue="">
           <option value="">—</option>
@@ -60,7 +65,7 @@ export default function ContactForm({ services, settings }: { services: Service[
       </label>
       <label className="field field--wide">
         <span className="mono">04 · {t.contact.message}</span>
-        <textarea name="message" required rows={4} maxLength={4000} />
+        <textarea name="message" required rows={5} maxLength={4000} placeholder={t.contact.messagePh} />
       </label>
       <input name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden />
       <div className="form__foot">

@@ -24,12 +24,13 @@ const SETTINGS_FIELDS: { title: string; fields: Field[] }[] = [
   {
     title: "Social links",
     fields: [
-      { key: "telegram", label: "Telegram", type: "url", hint: "https://t.me/…" },
-      { key: "tiktok", label: "TikTok", type: "url" },
-      { key: "facebook", label: "Facebook", type: "url" },
-      { key: "instagram", label: "Instagram", type: "url" },
-      { key: "linkedin", label: "LinkedIn", type: "url" },
-      { key: "youtube", label: "YouTube", type: "url" },
+      { key: "telegram", label: "Telegram", type: "text", hint: "Username (abrolabs), @handle or full link — all work." },
+      { key: "tiktok", label: "TikTok", type: "text", hint: "Username or full link" },
+      { key: "facebook", label: "Facebook", type: "text", hint: "Page name or full link" },
+      { key: "instagram", label: "Instagram", type: "text", hint: "Username or full link" },
+      { key: "linkedin", label: "LinkedIn", type: "text", hint: "Full link to the company page works best" },
+      { key: "youtube", label: "YouTube", type: "text", hint: "@channel or full link" },
+      { key: "github", label: "GitHub", type: "text", hint: "Organisation/username or full link" },
     ],
   },
   {
@@ -222,9 +223,9 @@ export default function Admin() {
               { key: "role", label: "Role", type: "i18n" },
               { key: "bio", label: "Short bio", type: "i18n-long" },
               { key: "photo_url", label: "Photo", type: "image", hint: "Square, face centred. The first leader's photo becomes the 3D point cloud." },
-              { key: "github", label: "GitHub", type: "url" },
-              { key: "linkedin", label: "LinkedIn", type: "url" },
-              { key: "telegram", label: "Telegram", type: "url" },
+              { key: "github", label: "GitHub", type: "text", hint: "Just the username (e.g. abebe) — becomes github.com/abebe" },
+              { key: "linkedin", label: "LinkedIn", type: "text", hint: "Username (linkedin.com/in/…) or full link" },
+              { key: "telegram", label: "Telegram", type: "text", hint: "Username, @handle or t.me link" },
               { key: "published", label: "Show on site", type: "bool" },
             ]}
           />

@@ -1,5 +1,6 @@
 "use client";
 
+import { socialHandle, socialUrl } from "@/lib/social";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -8,7 +9,7 @@ import { pick } from "@/lib/types";
 import Footer from "./Footer";
 import LogoMark from "./LogoMark";
 import { useLang } from "./Providers";
-import { SectionHead } from "./Section";
+import { SectionHead, SocialIcon } from "./Section";
 
 const ParticlePortrait = dynamic(() => import("./fx/ParticlePortrait"), { ssr: false });
 
@@ -60,21 +61,22 @@ export default function TeamPage({ data }: { data: SiteData }) {
                       <p className="mono">{pick(m, "role", lang)}</p>
                       {pick(m, "bio", lang) && <p className="person__bio">{pick(m, "bio", lang)}</p>}
                       <div className="person__links">
-                        {m.github && (
-                          <a href={m.github} target="_blank" rel="noreferrer">
-                            GitHub ↗
-                          </a>
-                        )}
-                        {m.linkedin && (
-                          <a href={m.linkedin} target="_blank" rel="noreferrer">
-                            LinkedIn ↗
-                          </a>
-                        )}
-                        {m.telegram && (
-                          <a href={m.telegram} target="_blank" rel="noreferrer">
-                            Telegram ↗
-                          </a>
-                        )}
+                        {(
+                          [
+                            ["github", "GitHub", m.github],
+                            ["linkedin", "LinkedIn", m.linkedin],
+                            ["telegram", "Telegram", m.telegram],
+                          ] as const
+                        ).map(([kind, label, raw]) => {
+                          const url = socialUrl(kind, raw);
+                          if (!url) return null;
+                          return (
+                            <a key={kind} href={url} target="_blank" rel="noreferrer" title={`${label}: ${socialHandle(kind, raw)}`}>
+                              <SocialIcon name={kind} />
+                              <span>{kind === "github" ? socialHandle(kind, raw) : label}</span>
+                            </a>
+                          );
+                        })}
                       </div>
                     </div>
                   </article>

@@ -14,6 +14,7 @@ export type Settings = {
   instagram: string;
   linkedin: string;
   youtube: string;
+  github: string;
   /** Video redrawn as ASCII. Empty = built-in generative animation. */
   ascii_video_url: string;
   /** Photo for the particle portrait. Empty = logo mark. */
