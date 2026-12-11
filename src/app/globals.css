@@ -2865,6 +2865,205 @@ html.rv .rv-now .shead__line {
   }
 }
 
+/* ==========================================================================
+   Floating props: illustrations that pop in behind a section's content
+   ========================================================================== */
+.has-flt {
+  position: relative;
+  isolation: isolate;
+}
+.flt-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.flt {
+  position: absolute;
+  width: var(--w);
+  will-change: transform;
+  contain: layout style;
+}
+.flt__pop {
+  position: relative;
+  opacity: 0;
+  transform: scale(0.2) rotate(-30deg);
+}
+.flt-layer.is-shown .flt__pop {
+  animation: flt-pop 1s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) both;
+}
+/* one burst ring on arrival (solid: dashed borders are slow to raster) */
+.flt__pop::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.flt-layer.is-shown .flt__pop::before {
+  animation: flt-burst 0.9s var(--ease) calc(var(--delay) + 0.12s) both;
+}
+.flt__bob {
+  animation: flt-bob var(--bob) ease-in-out infinite alternate;
+}
+.prop__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* resting tilt lives here, so the animated keyframes stay variable-free
+     and can run on the compositor */
+  rotate: var(--tilt, 0deg);
+}
+.flt--track .pr-head {
+  transition: transform 0.35s var(--ease);
+}
+@keyframes flt-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(40px) scale(0.2) rotate(-30deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.12) rotate(5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes flt-burst {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+@keyframes flt-bob {
+  from {
+    transform: translateY(-9px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(9px) rotate(2deg);
+  }
+}
+
+/* little signs of life inside the illustrations (stepped = cheap repaints) */
+.pr-led {
+  animation: pr-blink 1.4s steps(2, jump-none) infinite;
+}
+.pr-led--2 {
+  animation-duration: 0.9s;
+}
+.pr-led--3 {
+  animation-duration: 2.1s;
+}
+.pr-ir {
+  animation: pr-blink 2.6s steps(2, jump-none) infinite;
+}
+.pr-caret {
+  animation: pr-blink 1s steps(2, jump-none) infinite;
+}
+.pr-wave path {
+  animation: pr-wave 1.8s steps(4) infinite;
+}
+.pr-wave .pr-wave--2 {
+  animation-delay: 0.45s;
+}
+.pr-bars rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: pr-grow 2.8s steps(7) infinite alternate;
+}
+.pr-bars rect:nth-child(2n) {
+  animation-delay: 0.4s;
+}
+.pr-spin {
+  animation: pr-spin 9s steps(36) infinite;
+}
+.pr-notif {
+  animation: pr-notif 4.5s var(--ease) infinite;
+}
+.pr-trail {
+  animation: pr-dash 1.6s steps(4) infinite;
+}
+@keyframes pr-blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+@keyframes pr-wave {
+  0% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes pr-grow {
+  from {
+    transform: scaleY(0.45);
+  }
+}
+@keyframes pr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pr-notif {
+  0%,
+  12% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  22%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes pr-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+/* nothing animates while the section is off screen */
+.flt-layer:not(.is-live) .flt__bob,
+.flt-layer:not(.is-live) .flt__bob * {
+  animation-play-state: paused;
+}
+@media (max-width: 720px) {
+  .flt {
+    width: calc(var(--w) * 0.55);
+  }
+  /* phones: keep only the cheap stepped blinks inside the illustrations */
+  .pr-spin,
+  .pr-bars rect,
+  .pr-trail,
+  .pr-notif {
+    animation: none;
+  }
+  .flt--desk {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flt__pop {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

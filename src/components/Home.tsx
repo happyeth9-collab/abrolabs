@@ -12,6 +12,7 @@ import { SectionHead, SocialIcon } from "./Section";
 import BeforeAfter from "./fx/BeforeAfter";
 import DitherBurst from "./fx/DitherBurst";
 import ExplodedView from "./fx/ExplodedView";
+import FloatLayer, { type FloatItem } from "./fx/FloatLayer";
 import ImageAccordion from "./fx/ImageAccordion";
 import SpiralGallery from "./fx/SpiralGallery";
 import VenomButton from "./fx/VenomButton";
@@ -20,6 +21,31 @@ import VenomButton from "./fx/VenomButton";
 const LiquidText = dynamic(() => import("./fx/LiquidText"), { ssr: false });
 const AsciiVideo = dynamic(() => import("./fx/AsciiVideo"), { ssr: false });
 const ParticlePortrait = dynamic(() => import("./fx/ParticlePortrait"), { ssr: false });
+
+// Background illustrations per section (they pop in as each section arrives)
+const FLOAT: Record<string, FloatItem[]> = {
+  services: [
+    { kind: "router", right: "2%", top: "-0.5rem", size: 170, rot: 6, depth: 0.12 },
+    { kind: "dome", right: "21%", top: "0.5rem", size: 130, rot: -8, depth: 0.22 },
+    { kind: "plane", right: "38%", top: "2.5rem", size: 120, rot: -4, depth: 0.3, desktopOnly: true },
+    { kind: "cable", left: "-1.5rem", bottom: "-1rem", size: 170, rot: 0, depth: 0.1, desktopOnly: true },
+  ],
+  ba: [
+    { kind: "phone", right: "3%", top: "-1.5rem", size: 120, rot: 8, depth: 0.2 },
+    { kind: "chart", right: "15%", top: "0.5rem", size: 190, rot: -6, depth: 0.12, desktopOnly: true },
+  ],
+  cctv: [
+    { kind: "bullet", right: "4%", top: "-1.5rem", size: 270, rot: 0, depth: 0.1, track: true },
+    { kind: "dome", right: "30%", top: "0.5rem", size: 120, rot: 4, depth: 0.25, desktopOnly: true },
+    { kind: "shield", left: "1%", bottom: "0.5rem", size: 110, rot: -10, depth: 0.18 },
+    { kind: "nvr", right: "3%", bottom: "-0.5rem", size: 210, rot: 3, depth: 0.12, desktopOnly: true },
+  ],
+  team: [{ kind: "tools", right: "3%", top: "0.5rem", size: 140, rot: 8, depth: 0.2 }],
+  contact: [
+    { kind: "plane", right: "3%", top: "0rem", size: 170, rot: -6, depth: 0.25 },
+    { kind: "laptop", right: "20%", top: "0.5rem", size: 170, rot: 5, depth: 0.12, desktopOnly: true },
+  ],
+};
 
 export default function Home({ data }: { data: SiteData }) {
   const { t, lang } = useLang();
@@ -112,7 +138,8 @@ export default function Home({ data }: { data: SiteData }) {
 
         {/* ─────────────── SERVICES ─────────────── */}
         {on.services && (
-          <section className="sec" id="services">
+          <section className="sec has-flt" id="services">
+            <FloatLayer items={FLOAT.services} />
             <SectionHead index="03" label={t.services.label} title={t.services.title} aside={t.services.hint} />
             <ImageAccordion services={services} projects={projects} />
           </section>
@@ -120,7 +147,8 @@ export default function Home({ data }: { data: SiteData }) {
 
         {/* ─────────────── BEFORE / AFTER ─────────────── */}
         {on.beforeAfter && (
-          <section className="sec">
+          <section className="sec has-flt">
+            <FloatLayer items={FLOAT.ba} />
             <SectionHead index="04" label={t.ba.label} title={t.ba.title} desc={t.ba.desc} />
             <BeforeAfter />
           </section>
@@ -144,7 +172,8 @@ export default function Home({ data }: { data: SiteData }) {
 
         {/* ─────────────── CCTV (ASCII live feed) ─────────────── */}
         {on.ascii && (
-          <section className="sec">
+          <section className="sec has-flt">
+            <FloatLayer items={FLOAT.cctv} />
             <SectionHead index="06" label={t.ascii.label} title={t.ascii.title} desc={t.ascii.desc} aside="● REC" />
             <AsciiVideo src={S.ascii_video_url || undefined} colors={colors} />
             <div className="sec__cta">
@@ -157,7 +186,8 @@ export default function Home({ data }: { data: SiteData }) {
 
         {/* ─────────────── TEAM ─────────────── */}
         {on.team && (
-          <section className="sec team-teaser">
+          <section className="sec team-teaser has-flt">
+            <FloatLayer items={FLOAT.team} />
             <SectionHead index="07" label={t.team.label} />
             <div className="team-teaser__grid">
               <ParticlePortrait
@@ -187,7 +217,8 @@ export default function Home({ data }: { data: SiteData }) {
 
         {/* ─────────────── CONTACT ─────────────── */}
         {on.contact && (
-          <section className="sec contact" id="contact">
+          <section className="sec contact has-flt" id="contact">
+            <FloatLayer items={FLOAT.contact} />
             <SectionHead index="08" label={t.contact.label} />
             <div className="contact__grid">
               <div>
