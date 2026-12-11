@@ -870,7 +870,7 @@ html[data-theme="dark"] .themetoggle__moon {
    ========================================================================== */
 .exploded {
   position: relative;
-  height: 340vh;
+  height: 230vh;
 }
 .exploded__sticky {
   position: sticky;
@@ -878,8 +878,11 @@ html[data-theme="dark"] .themetoggle__moon {
   height: 100svh;
   overflow: hidden;
   display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: 5.5rem var(--pad) 2rem;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  padding: 5.2rem var(--pad) 1.5rem;
+  max-width: var(--max);
+  margin: 0 auto;
 }
 .exploded__head {
   display: flex;
@@ -910,11 +913,136 @@ html[data-theme="dark"] .themetoggle__moon {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
   transform-origin: left;
 }
+.exploded__body {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.8rem;
+}
+.exploded__text {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.exploded__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 3.6vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.exploded__sub {
+  margin: 0;
+  color: var(--ink2);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  max-width: 46ch;
+}
+
+/* the explaining card: one per part, stacked, only the active one shown */
+.exploded__cards {
+  position: relative;
+  display: grid;
+}
+.exploded__card {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding: 1.2rem 1.3rem 1.3rem;
+  border-radius: 18px;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-left: 4px solid var(--accent);
+  box-shadow: 0 24px 60px -36px rgba(20, 24, 70, 0.4);
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 0.35s,
+    transform 0.5s var(--ease);
+  pointer-events: none;
+}
+.exploded__card.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.exploded__card h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.exploded__card p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.5;
+}
+.exploded__num {
+  color: var(--accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+.exploded__card--intro {
+  border-left-color: var(--accent2);
+}
+.exploded__grad {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* step list (desktop) */
+.exploded__steps {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.exploded__steps button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.38rem 0;
+  font-size: 0.98rem;
+  color: var(--mute);
+  text-align: left;
+  transition:
+    color 0.3s,
+    transform 0.4s var(--ease);
+}
+.exploded__steps .mono {
+  font-size: 0.7rem;
+  width: 1.6rem;
+}
+.exploded__steps li.is-done button {
+  color: var(--ink2);
+}
+.exploded__steps li.is-on button {
+  color: var(--ink);
+  font-weight: 600;
+  transform: translateX(8px);
+}
+.exploded__steps li.is-on .mono {
+  color: var(--accent);
+}
+.exploded__steps button:hover {
+  color: var(--ink);
+}
+
+/* the mark */
 .exploded__stage {
   position: relative;
   align-self: center;
   justify-self: center;
-  width: min(78svh, 96vw);
+  width: min(44svh, 78vw);
   aspect-ratio: 1;
   container-type: inline-size;
 }
@@ -923,8 +1051,11 @@ html[data-theme="dark"] .themetoggle__moon {
   height: 100%;
   overflow: visible;
 }
-.exploded__svg g {
-  will-change: transform;
+.exploded__piece {
+  transition: opacity 0.35s;
+}
+.exploded__piece.is-dim {
+  opacity: 0.22;
 }
 .exploded__labels {
   position: absolute;
@@ -935,16 +1066,21 @@ html[data-theme="dark"] .themetoggle__moon {
   position: absolute;
   translate: -50% -130%;
   white-space: nowrap;
-  font-size: clamp(0.66rem, 1.8cqw, 0.95rem);
-  font-weight: 500;
+  font-size: clamp(0.8rem, 2.6cqw, 1.05rem);
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.32rem 0.6rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 999px;
-  background: rgba(var(--glass), 0.9);
+  background: rgba(var(--glass), 0.92);
   border: 1px solid var(--line2);
   will-change: transform, opacity;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    border-color 0.3s,
+    scale 0.35s var(--ease);
 }
 .exploded__label.is-left {
   translate: calc(-100% - 6px) -50%;
@@ -954,53 +1090,75 @@ html[data-theme="dark"] .themetoggle__moon {
 }
 .exploded__label .mono {
   color: var(--signal);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
 }
-.exploded__captions {
-  position: relative;
-  height: 5.6rem;
-  text-align: center;
+/* only the active part's label shows (the list/card name the rest) */
+.exploded__label:not(.is-on) {
+  visibility: hidden;
 }
-.exploded__cap {
-  position: absolute;
-  inset: 0;
-  font-family: var(--display);
-  max-width: 34ch;
-  margin: 0 auto;
-  font-size: clamp(1rem, 2.1vw, 1.65rem);
-  font-weight: 300;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.exploded__cap--b {
-  left: 50%;
-  right: auto;
-  translate: -50% 0;
-  width: max-content;
-  max-width: 100%;
+.exploded__label.is-on {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 400;
+  border-color: transparent;
+  color: #fff;
+  scale: 1.12;
+  z-index: 2;
 }
-@media (max-width: 600px) {
+.exploded__label.is-on .mono {
+  color: #fff;
+}
+
+@media (min-width: 900px) {
+  .exploded__body {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
   .exploded__stage {
-    width: min(70svh, 74vw);
+    width: min(60svh, 40vw);
   }
-  .exploded__label {
-    font-size: 0.6rem;
-    padding: 0.2rem 0.45rem;
-    gap: 0.3rem;
-    white-space: normal;
-    width: max-content;
-    max-width: 26vw;
-    line-height: 1.15;
-    border-radius: 8px;
+  .exploded__steps {
+    display: grid;
   }
-  .exploded__label .mono {
+  .exploded__sub {
     display: none;
+  }
+}
+@media (max-width: 899px) {
+  .exploded {
+    height: 210vh;
+  }
+  .exploded__sub,
+  .exploded__labels {
+    display: none;
+  }
+  .exploded__body {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .exploded__text {
+    gap: 0.7rem;
+  }
+  /* mark sits between title and card */
+  .exploded__body {
+    display: flex;
+    flex-direction: column;
+  }
+  .exploded__text {
+    display: contents;
+  }
+  .exploded__title {
+    order: 1;
+  }
+  .exploded__stage {
+    order: 2;
+    width: min(40svh, 74vw);
+    margin: 0.6rem auto;
+  }
+  .exploded__cards {
+    order: 3;
+  }
+  .exploded__card {
+    padding: 1rem 1.1rem 1.1rem;
   }
 }
 
