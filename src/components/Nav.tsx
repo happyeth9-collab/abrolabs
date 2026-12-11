@@ -63,7 +63,10 @@ export default function Nav() {
     return onScroll(({ y }) => {
       const el = ref.current;
       if (!el) return;
-      el.classList.toggle("is-hidden", y > 300 && y > lastY + 2);
+      // big jumps are programmatic (menu / anchor links): keep the bar visible
+      const d = y - lastY;
+      if (d > 2 && d < 250 && y > 300) el.classList.add("is-hidden");
+      else if (d >= 250) el.classList.remove("is-hidden");
       if (y < lastY - 2 || y < 300) el.classList.remove("is-hidden");
       el.classList.toggle("is-solid", y > 40);
       lastY = y;
@@ -74,6 +77,24 @@ export default function Nav() {
   useEffect(() => {
     document.documentElement.classList.toggle("menu-open", open);
   }, [open]);
+
+  // Same-page anchors: one controlled scroll instead of Next's native jump + Lenis correction.
+  const goAnchor = (e: React.MouseEvent<HTMLAnchorElement>, href: string, fromMenu: boolean) => {
+    if (!href.startsWith("#")) return;
+    const el = document.querySelector<HTMLElement>(href);
+    if (!el) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (fromMenu) {
+      document.documentElement.classList.remove("menu-open");
+      setOpen(false);
+    }
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (t: HTMLElement, o?: object) => void } }).__lenis;
+    // from the menu: jump while the closing menu still covers the page
+    if (lenis) lenis.scrollTo(el, { offset: -40, immediate: fromMenu, force: true, duration: 1.2 });
+    else el.scrollIntoView({ behavior: fromMenu ? "auto" : "smooth" });
+    history.replaceState(history.state, "", href);
+  };
 
   const home = path === "/" ? "" : "/";
   const links = [
@@ -93,7 +114,7 @@ export default function Nav() {
         </Link>
         <nav className="nav__links" aria-label="Main">
           {links.map(([href, label], i) => (
-            <Link key={href} href={href} className="nav__link">
+            <Link key={href} href={href} className="nav__link" onClick={(e) => goAnchor(e, href, false)}>
               <span className="mono">0{i + 1}</span>
               {label}
             </Link>
@@ -113,7 +134,10 @@ export default function Nav() {
       <div id="menu" className={`menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
         <nav className="menu__links">
           {links.map(([href, label], i) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} style={{ ["--i" as string]: i }} tabIndex={open ? 0 : -1}>
+            <Link key={href} href={href} onClick={(e) => {
+                if (href.startsWith("#")) goAnchor(e, href, true);
+                else setOpen(false);
+              }} style={{ ["--i" as string]: i }} tabIndex={open ? 0 : -1}>
               <span className="mono">0{i + 1}</span>
               {label}
             </Link>

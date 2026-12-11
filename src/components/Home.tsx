@@ -14,6 +14,7 @@ import BeforeAfter from "./fx/BeforeAfter";
 import DitherBurst from "./fx/DitherBurst";
 import ExplodedView from "./fx/ExplodedView";
 import FloatLayer, { type FloatItem } from "./fx/FloatLayer";
+import NeedleField from "./fx/NeedleField";
 import ImageAccordion from "./fx/ImageAccordion";
 import SpiralGallery from "./fx/SpiralGallery";
 import VenomButton from "./fx/VenomButton";
@@ -63,6 +64,7 @@ export default function Home({ data }: { data: SiteData }) {
         {/* ─────────────── HERO ─────────────── */}
         <section className="hero">
           <div className="hero__grid" aria-hidden />
+          <NeedleField colors={colors} className="hero__field" />
           <DitherBurst colors={colors} className="hero__fx" />
           <div className="hero__inner">
             <p className="mono hero__eyebrow">

@@ -87,6 +87,9 @@ html {
   scrollbar-color: var(--accent2) var(--bg);
 }
 html.lenis,
+html {
+  overflow-x: clip;
+}
 html.lenis body {
   height: auto;
 }
@@ -633,6 +636,15 @@ html[data-theme="dark"] .themetoggle__moon {
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 20%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 20%, transparent 75%);
+}
+/* compass-needle field: the whole hero, under the dither mark and the text */
+.hero__field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* fade out under the nav so the links stay clean */
+  mask-image: linear-gradient(to bottom, transparent 0, transparent 70px, #000 150px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 70px, #000 150px);
 }
 .hero__fx {
   position: absolute;
