@@ -48,7 +48,7 @@ export default function NeedleField({ colors, className }: { colors: [string, st
     let tm: ReturnType<typeof setTimeout>;
     const build = () => {
       const st = s.current;
-      const r = Math.min(dpr(), 1.5);
+      const r = Math.min(dpr(), 1.25);
       const w = el.clientWidth;
       const h = el.clientHeight;
       st.w = w;
@@ -195,7 +195,7 @@ export default function NeedleField({ colors, className }: { colors: [string, st
     g.addColorStop(1, withAlpha(colors[0], 0));
     ctx.fillStyle = g;
     ctx.fillRect(st.ax - st.gap * 2.2, st.ay - st.gap * 2.2, st.gap * 4.4, st.gap * 4.4);
-  });
+  }, "pause");
 
   return (
     <div ref={wrap} className={className} aria-hidden>

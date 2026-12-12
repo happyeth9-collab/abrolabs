@@ -169,7 +169,7 @@ export default function AsciiVideo({ src, colors }: Props) {
     }
     if (hud.current)
       hud.current.textContent = `${cam ? "YOUR CAM" : "CAM 01"} · ● REC · ${new Date().toLocaleString("sv-SE").slice(0, 19)}`;
-  });
+  }, "pause");
 
   return (
     <div ref={wrap} className="ascii">

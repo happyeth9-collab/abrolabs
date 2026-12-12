@@ -51,7 +51,7 @@ export default function LiquidText({ lines, colors, className }: Props) {
 
     const paint = async () => {
       await document.fonts.ready;
-      const r = dpr();
+      const r = Math.min(dpr(), 1.5);
       const w = wrap.current!.clientWidth;
       const h = wrap.current!.clientHeight;
       quad.resize(Math.round(w * r), Math.round(h * r));

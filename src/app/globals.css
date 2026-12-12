@@ -882,19 +882,14 @@ html[data-theme="dark"] .themetoggle__moon {
    ========================================================================== */
 .exploded {
   position: relative;
-  height: 230vh;
+  padding: clamp(5rem, 10vw, 8rem) 0 clamp(4rem, 8vw, 6rem);
 }
-.exploded__sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 1rem;
-  padding: 5.2rem var(--pad) 1.5rem;
+.exploded__inner {
   max-width: var(--max);
   margin: 0 auto;
+  padding: 0 var(--pad);
+  display: grid;
+  gap: clamp(1.4rem, 3vw, 2.4rem);
 }
 .exploded__head {
   display: flex;
@@ -926,135 +921,112 @@ html[data-theme="dark"] .themetoggle__moon {
   transform-origin: left;
 }
 .exploded__body {
-  min-height: 0;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.8rem;
+  gap: 1.6rem;
 }
 .exploded__text {
   display: grid;
-  gap: 0.9rem;
+  gap: 1rem;
   align-content: start;
 }
 .exploded__title {
   margin: 0;
   font-family: var(--display);
   font-weight: 500;
-  font-size: clamp(1.6rem, 3.6vw, 3rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
   max-width: 16ch;
   text-wrap: balance;
 }
 .exploded__sub {
-  margin: 0;
+  margin: 0 0 0.6rem;
   color: var(--ink2);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  max-width: 46ch;
-}
-
-/* the explaining card: one per part, stacked, only the active one shown */
-.exploded__cards {
-  position: relative;
-  display: grid;
-}
-.exploded__card {
-  grid-area: 1 / 1;
-  display: grid;
-  gap: 0.45rem;
-  align-content: start;
-  padding: 1.2rem 1.3rem 1.3rem;
-  border-radius: 18px;
-  background: var(--bg2);
-  border: 1px solid var(--line2);
-  border-left: 4px solid var(--accent);
-  box-shadow: 0 24px 60px -36px rgba(20, 24, 70, 0.4);
-  opacity: 0;
-  transform: translate3d(0, 18px, 0);
-  transition:
-    opacity 0.35s,
-    transform 0.5s var(--ease);
-  pointer-events: none;
-}
-.exploded__card.is-on {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-.exploded__card h3 {
-  margin: 0;
-  font-family: var(--display);
-  font-weight: 500;
-  font-size: clamp(1.3rem, 2.4vw, 2rem);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-.exploded__card p {
-  margin: 0;
-  color: var(--ink2);
-  font-size: clamp(1rem, 1.3vw, 1.15rem);
-  line-height: 1.5;
-}
-.exploded__num {
-  color: var(--accent);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-}
-.exploded__card--intro {
-  border-left-color: var(--accent2);
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  max-width: 48ch;
 }
 .exploded__grad {
   background: linear-gradient(90deg, var(--accent), var(--accent2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  font-weight: 600;
 }
 
-/* step list (desktop) */
-.exploded__steps {
-  display: none;
+/* the nine parts: a readable list, the active row lights up */
+.exploded__list {
   list-style: none;
   margin: 0;
   padding: 0;
+  border-top: 1px solid var(--line2);
 }
-.exploded__steps button {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  width: 100%;
-  padding: 0.38rem 0;
-  font-size: 0.98rem;
+.exploded__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  row-gap: 0.25rem;
+  padding: 1rem 0.9rem 1rem 0.4rem;
+  border-bottom: 1px solid var(--line2);
+  cursor: default;
+  outline: none;
+  transition: background 0.3s;
+}
+.exploded__row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(var(--accent), var(--accent2));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.4s var(--ease);
+}
+.exploded__row.is-on {
+  background: var(--bg2);
+}
+.exploded__row.is-on::before {
+  transform: none;
+}
+.exploded__row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.exploded__num {
+  grid-row: span 2;
+  padding-top: 0.35rem;
   color: var(--mute);
-  text-align: left;
-  transition:
-    color 0.3s,
-    transform 0.4s var(--ease);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  transition: color 0.3s;
 }
-.exploded__steps .mono {
-  font-size: 0.7rem;
-  width: 1.6rem;
-}
-.exploded__steps li.is-done button {
-  color: var(--ink2);
-}
-.exploded__steps li.is-on button {
-  color: var(--ink);
-  font-weight: 600;
-  transform: translateX(8px);
-}
-.exploded__steps li.is-on .mono {
+.exploded__row.is-on .exploded__num {
   color: var(--accent);
 }
-.exploded__steps button:hover {
-  color: var(--ink);
+.exploded__row h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.exploded__row p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+  line-height: 1.5;
 }
 
 /* the mark */
+.exploded__aside {
+  position: relative;
+}
 .exploded__stage {
   position: relative;
-  align-self: center;
-  justify-self: center;
-  width: min(44svh, 78vw);
+  margin: 0 auto;
+  width: min(62vw, 300px);
   aspect-ratio: 1;
   container-type: inline-size;
 }
@@ -1085,14 +1057,9 @@ html[data-theme="dark"] .themetoggle__moon {
   gap: 0.45rem;
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
-  background: rgba(var(--glass), 0.92);
-  border: 1px solid var(--line2);
-  will-change: transform, opacity;
-  transition:
-    background 0.3s,
-    color 0.3s,
-    border-color 0.3s,
-    scale 0.35s var(--ease);
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  color: #fff;
+  z-index: 2;
 }
 .exploded__label.is-left {
   translate: calc(-100% - 6px) -50%;
@@ -1101,56 +1068,41 @@ html[data-theme="dark"] .themetoggle__moon {
   translate: 6px -50%;
 }
 .exploded__label .mono {
-  color: var(--signal);
+  color: #fff;
   font-size: 0.7rem;
 }
-/* only the active part's label shows (the list/card name the rest) */
+/* only the active part's label shows */
 .exploded__label:not(.is-on) {
   visibility: hidden;
-}
-.exploded__label.is-on {
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-  border-color: transparent;
-  color: #fff;
-  scale: 1.12;
-  z-index: 2;
-}
-.exploded__label.is-on .mono {
-  color: #fff;
 }
 
 @media (min-width: 900px) {
   .exploded__body {
-    grid-template-rows: none;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center;
-    gap: clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  /* the mark rides along beside the list (sticky inside the section: no extra scroll) */
+  .exploded__aside {
+    position: sticky;
+    top: calc(50vh - min(19vw, 230px));
+    align-self: start;
   }
   .exploded__stage {
-    width: min(60svh, 40vw);
+    width: min(38vw, 460px);
   }
-  .exploded__steps {
-    display: grid;
+  .exploded__row {
+    grid-template-columns: 3rem minmax(0, 0.9fr) minmax(0, 1.4fr);
+    align-items: baseline;
+    padding: 1.15rem 1rem 1.15rem 0.6rem;
   }
-  .exploded__sub {
-    display: none;
+  .exploded__num {
+    grid-row: auto;
+    padding-top: 0;
   }
 }
 @media (max-width: 899px) {
-  .exploded {
-    height: 210vh;
-  }
-  .exploded__sub,
-  .exploded__labels {
-    display: none;
-  }
-  .exploded__body {
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .exploded__text {
-    gap: 0.7rem;
-  }
-  /* mark sits between title and card */
+  /* mark sits between the intro and the list */
   .exploded__body {
     display: flex;
     flex-direction: column;
@@ -1158,19 +1110,25 @@ html[data-theme="dark"] .themetoggle__moon {
   .exploded__text {
     display: contents;
   }
-  .exploded__title {
+  .exploded__title,
+  .exploded__sub {
     order: 1;
   }
-  .exploded__stage {
+  .exploded__aside {
     order: 2;
-    width: min(40svh, 74vw);
-    margin: 0.6rem auto;
   }
-  .exploded__cards {
+  .exploded__list {
     order: 3;
   }
-  .exploded__card {
-    padding: 1rem 1.1rem 1.1rem;
+  .exploded__labels {
+    display: none;
+  }
+  .exploded__stage {
+    width: min(52vw, 240px);
+    margin-block: 0.4rem 0.8rem;
+  }
+  .exploded__row {
+    padding-block: 0.85rem;
   }
 }
 
@@ -3307,8 +3265,7 @@ html.rv .rv-now .shead__line {
 .flt-layer:not(.is-live) .flt__bob,
 .flt-layer:not(.is-live) .flt__bob * {
   animation-play-state: paused;
-}
-@media (max-width: 720px) {
+}@media (max-width: 720px) {
   .flt {
     width: calc(var(--w) * 0.55);
   }
@@ -3338,12 +3295,6 @@ html.rv .rv-now .shead__line {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
-  }
-  .exploded {
-    height: auto;
-  }
-  .exploded__sticky {
-    position: relative;
   }
   .marquee__track {
     animation: none;

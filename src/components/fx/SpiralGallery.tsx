@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { getScroll, reducedMotion, useInView, useLoop } from "@/lib/motion";
 import type { Project, Service } from "@/lib/types";
 import { pick } from "@/lib/types";
@@ -19,7 +19,18 @@ export default function SpiralGallery({ projects, services, children }: { projec
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLElement | null)[]>([]);
   const inView = useInView(stage);
-  const st = useRef({ rot: 0, rise: 0, speed: 1, hover: false, front: [] as boolean[] });
+  const st = useRef({ rot: 0, rise: 0, speed: 1, hover: false, front: [] as boolean[], w: 0, h: 0 });
+  // size read once per resize, not every frame
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      st.current.w = el.clientWidth;
+      st.current.h = el.clientHeight;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   // Real projects first; while there are only a few, services fill the orbit (clearly badged)
   const fill = services.slice(0, Math.max(0, MIN_ORBIT - projects.length));
   const n = projects.length + fill.length;
@@ -34,8 +45,8 @@ export default function SpiralGallery({ projects, services, children }: { projec
     s.rot += dt * 0.22 * s.speed * (still ? 0 : 1);
     s.rise += dt * 0.018 * s.speed * (still ? 0 : 1);
 
-    const w = el.clientWidth;
-    const h = el.clientHeight;
+    const { w, h } = s;
+    if (!w) return;
     const Rx = Math.min(w * (w < 600 ? 0.34 : 0.42), 560);
     const Rz = Math.min(w * 0.22, 300);
     const H = h * 0.78;

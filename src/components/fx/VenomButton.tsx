@@ -153,7 +153,7 @@ export default function VenomButton({ href, children, colors, className = "" }: 
       drawTendril(ctx, ax, ay, tip.x, tip.y, time, seed, e, colors);
     }
     st.init = true;
-  });
+  }, "half");
 
   return (
     <span ref={wrap} className={`venom ${className}`}>

@@ -41,6 +41,9 @@ export default function DitherBurst({ colors, src, className }: Props) {
     vel: 0,
     secH: 0,
     gone: false,
+    packed: new Uint32Array(BUCKETS),
+    img: null as ImageData | null,
+    buf: null as Uint32Array | null,
   });
 
   // Build the dot field
@@ -54,7 +57,8 @@ export default function DitherBurst({ colors, src, className }: Props) {
       if (src && !img) img = await loadImage(src).catch(() => null);
       if (cancelled) return;
       const st = s.current;
-      const r = dpr();
+      // dots and streaks don't need retina resolution: half the pixels to fill
+      const r = Math.min(dpr(), 1.25);
       const w = el.clientWidth;
       const h = el.clientHeight;
       cv.width = Math.round(w * r);
@@ -122,6 +126,13 @@ export default function DitherBurst({ colors, src, className }: Props) {
       st.drawn = false;
       st.secH = 0;
       st.styles = Array.from({ length: BUCKETS }, (_, i) => mix(colors[0], colors[1], i / (BUCKETS - 1)));
+      // same colours packed as RGBA pixels (little-endian) for the burst buffer
+      st.packed = Uint32Array.from({ length: BUCKETS }, (_, i) => {
+        const [r, g, bl] = mixRgb(colors[0], colors[1], i / (BUCKETS - 1));
+        return ((255 << 24) | (bl << 16) | (g << 8) | r) >>> 0;
+      });
+      st.img = cv.getContext("2d")!.createImageData(cv.width, cv.height);
+      st.buf = new Uint32Array(st.img.data.buffer);
     };
 
     build();
@@ -174,8 +185,9 @@ export default function DitherBurst({ colors, src, className }: Props) {
     const R = 90;
 
 
-    ctx.globalCompositeOperation = b > 0.02 ? "lighter" : "source-over";
-    ctx.globalAlpha = 1 - clamp((st.burst - 0.7) / 0.3, 0, 1);
+    // fade out at the end of the burst on the compositor
+    const alpha = 1 - clamp((st.burst - 0.7) / 0.3, 0, 1);
+    canvas.current!.style.opacity = alpha.toFixed(3);
 
     const reach = Math.max(st.w, st.h) * 0.9;
     const streak = 30 + Math.abs(st.vel) * 4;
@@ -210,33 +222,54 @@ export default function DitherBurst({ colors, src, className }: Props) {
     if (still && st.drawn) return;
     st.drawn = true;
 
-    ctx.setTransform(st.r, 0, 0, st.r, 0, 0);
-    ctx.clearRect(0, 0, st.w, st.h);
-
     const dot = st.dot;
-    for (let k = 0; k < BUCKETS; k++) {
-      ctx.beginPath();
-      if (b < 0.01) {
-        for (let i = starts[k]; i < starts[k + 1]; i++) {
-          ctx.rect(hx[i] + ox[i], hy[i] + oy[i], dot, dot);
-        }
+    if (b < 0.01) {
+      // at rest: crisp dither squares
+      ctx.setTransform(st.r, 0, 0, st.r, 0, 0);
+      ctx.clearRect(0, 0, st.w, st.h);
+      for (let k = 0; k < BUCKETS; k++) {
+        ctx.beginPath();
+        for (let i = starts[k]; i < starts[k + 1]; i++) ctx.rect(hx[i] + ox[i], hy[i] + oy[i], dot, dot);
         ctx.fillStyle = st.styles[k];
         ctx.fill();
-      } else {
-        for (let i = starts[k]; i < starts[k + 1]; i++) {
-          const d = b * sp[i] * reach;
-          const L = Math.min(d, b * sp[i] * streak * 3);
-          const x = hx[i] + ox[i] + dx[i] * d;
-          const y = hy[i] + oy[i] + dy[i] * d;
-          ctx.moveTo(x - dx[i] * L, y - dy[i] * L);
-          ctx.lineTo(x + 0.1, y + 0.1);
+      }
+      return;
+    }
+
+    // bursting: plot each streak as a short run of pixels straight into a
+    // buffer — thousands of stroked canvas paths per frame were the jank
+    const { img, buf, packed } = st;
+    if (!img || !buf) return;
+    const W = img.width;
+    const H = img.height;
+    const dr = st.r;
+    buf.fill(0);
+    for (let k = 0; k < BUCKETS; k++) {
+      const col = packed[k];
+      for (let i = starts[k]; i < starts[k + 1]; i++) {
+        const d = b * sp[i] * reach;
+        const L = Math.min(d, b * sp[i] * streak * 3) * dr;
+        const x = (hx[i] + ox[i] + dx[i] * d) * dr;
+        const y = (hy[i] + oy[i] + dy[i] * d) * dr;
+        const n = Math.min(8, 1 + ((L / 2.5) | 0));
+        const sx = (dx[i] * L) / n;
+        const sy = (dy[i] * L) / n;
+        for (let j = 0; j <= n; j++) {
+          const px = (x - sx * j) | 0;
+          const py = (y - sy * j) | 0;
+          if (px < 0 || py < 0 || px >= W - 1 || py >= H - 1) continue;
+          const o = py * W + px;
+          buf[o] = col;
+          if (j === 0) {
+            // brighter 2×2 head
+            buf[o + 1] = col;
+            buf[o + W] = col;
+            buf[o + W + 1] = col;
+          }
         }
-        ctx.strokeStyle = st.styles[k];
-        ctx.lineWidth = dot * (1 - b * 0.4);
-        ctx.lineCap = "round";
-        ctx.stroke();
       }
     }
+    ctx.putImageData(img, 0, 0);
   });
 
   return (
@@ -250,6 +283,11 @@ function hex(c: string) {
   const v = c.replace("#", "");
   const n = parseInt(v.length === 3 ? v.split("").map((x) => x + x).join("") : v, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixRgb(a: string, b: string, t: number) {
+  const A = hex(a);
+  const B = hex(b);
+  return A.map((v, i) => Math.round(v + (B[i] - v) * t));
 }
 export function mix(a: string, b: string, t: number) {
   const A = hex(a);

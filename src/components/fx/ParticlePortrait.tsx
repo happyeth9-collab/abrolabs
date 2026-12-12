@@ -188,7 +188,7 @@ export default function ParticlePortrait({ src, colors, className, label }: Prop
       }
     }
     ctx.putImageData(s.img, 0, 0);
-  });
+  }, "half");
 
   return (
     <div ref={wrap} className={className} role={label ? "img" : undefined} aria-label={label}>

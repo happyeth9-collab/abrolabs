@@ -13,7 +13,12 @@ type Sub = (s: ScrollState) => void;
 const subs = new Set<Sub>();
 const state: ScrollState = { y: 0, v: 0 };
 
+let scrollingUntil = 0;
+/** True while the page is moving (and ~180ms after): decorative loops back off. */
+export const isScrolling = () => typeof performance !== "undefined" && performance.now() < scrollingUntil;
+
 export function emitScroll(y: number, v: number) {
+  if (y !== state.y) scrollingUntil = performance.now() + 180;
   state.y = y;
   state.v = v;
   subs.forEach((fn) => fn(state));
@@ -116,7 +121,7 @@ export function useNear<T extends Element>(ref: RefObject<T | null>, margin = "9
  * A requestAnimationFrame loop that only runs while `active` is true.
  * The callback gets elapsed seconds and the frame delta.
  */
-export function useLoop(active: boolean, cb: (t: number, dt: number) => void) {
+export function useLoop(active: boolean, cb: (t: number, dt: number) => void, whileScrolling: "full" | "half" | "pause" = "full") {
   const cbRef = useRef(cb);
   cbRef.current = cb;
   useEffect(() => {
@@ -124,15 +129,21 @@ export function useLoop(active: boolean, cb: (t: number, dt: number) => void) {
     let raf = 0;
     let last = performance.now();
     const start = last;
+    let odd = false;
     const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // decorative loops give the frame budget to scrolling
+      if (whileScrolling !== "full" && isScrolling()) {
+        odd = !odd;
+        if (whileScrolling === "pause" || odd) return;
+      }
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       cbRef.current((now - start) / 1000, dt);
-      raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active]);
+  }, [active, whileScrolling]);
 }
 
 /** Progress (0..1) of an element scrolling through the viewport. */

@@ -16,11 +16,11 @@ type Kind = "up" | "zoom" | "stagger" | "head";
 const RULES: [string, Kind][] = [
   [".shead", "head"],
   [
-    ".facts, .team-teaser__roles, .people, .worklist, .workfilter, .project__facts, .project__gallery, .project__chips, .contact__grid, .footer__grid, .socials--big",
+    ".facts, .team-teaser__roles, .people, .worklist, .workfilter, .project__facts, .project__gallery, .project__chips, .contact__grid, .footer__grid, .socials--big, .exploded__list",
     "stagger",
   ],
-  [".liquid, .accordion, .ba, .spiral, .ascii, .team-teaser__cloud, .project__cover, .project__video", "zoom"],
-  [".team-teaser__text > p, .sec__cta, .project__body, .project__next, .footer__big, .workempty, .contact__venom", "up"],
+  [".liquid, .accordion, .ba, .spiral, .ascii, .team-teaser__cloud, .project__cover, .project__video, .exploded__stage", "zoom"],
+  [".team-teaser__text > p, .sec__cta, .project__body, .project__next, .footer__big, .workempty, .contact__venom, .exploded__title, .exploded__sub", "up"],
 ];
 
 let io: IntersectionObserver | null = null;
