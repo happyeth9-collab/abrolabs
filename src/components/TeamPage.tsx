@@ -29,6 +29,13 @@ export default function TeamPage({ data }: { data: SiteData }) {
             <p className="mono">{t.team.label}</p>
             <h1 className="teampage__title">{t.team.title}</h1>
             <p className="teampage__sub">{t.team.sub}</p>
+            {lead && lead.name !== "AbroLabs" && (
+              <p className="teampage__lead">
+                {t.team.ledBy[0]}
+                <b>{lead.name}</b>
+                {t.team.ledBy[1]}
+              </p>
+            )}
             <Link href="/" className="link-arrow">
               ← {t.common.back}
             </Link>

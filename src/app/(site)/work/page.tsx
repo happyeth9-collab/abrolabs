@@ -4,7 +4,8 @@ import { getSiteData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Websites, systems, bots, networks and brands built by AbroLabs.",
+  description: "Websites, systems, Telegram bots, networks, CCTV and brands built by AbroLabs in Addis Ababa and Sheger City, Ethiopia.",
+  alternates: { canonical: "/work" },
 };
 
 export default async function Page() {

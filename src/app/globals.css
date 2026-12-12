@@ -2185,6 +2185,15 @@ html[data-theme="dark"] .themetoggle__moon {
   max-width: 40ch;
   font-size: 1.05rem;
 }
+.teampage__lead {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 1.05rem;
+}
+.teampage__lead b {
+  color: var(--ink);
+  font-weight: 700;
+}
 .teampage__cloud {
   aspect-ratio: 1;
   width: 100%;

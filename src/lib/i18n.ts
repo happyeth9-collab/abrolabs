@@ -88,7 +88,7 @@ const en = {
     cta: "See CCTV projects",
   },
   theme: { toggle: "Switch light / dark" },
-  team: { label: "People", title: "The hands behind the lab.", cta: "Meet the team", sub: "Leaders, developers, designers and engineers — working side by side." },
+  team: { label: "People", title: "The hands behind the lab.", cta: "Meet the team", sub: "Leaders, developers, designers and engineers — working side by side.", ledBy: ["AbroLabs is led by ", "."] },
   facts: [
     ["4", "Disciplines under one roof"],
     ["24/7", "Telegram support line"],
@@ -207,7 +207,7 @@ const am: Dict = {
     cta: "የCCTV ፕሮጀክቶችን ይመልከቱ",
   },
   theme: { toggle: "ብሩህ / ጨለማ ቀይር" },
-  team: { label: "ሰዎች", title: "ከላቡ ጀርባ ያሉ እጆች።", cta: "ቡድኑን ይተዋወቁ", sub: "መሪዎች፣ ዴቨሎፐሮች፣ ዲዛይነሮች እና መሐንዲሶች — ጎን ለጎን።" },
+  team: { label: "ሰዎች", title: "ከላቡ ጀርባ ያሉ እጆች።", cta: "ቡድኑን ይተዋወቁ", sub: "መሪዎች፣ ዴቨሎፐሮች፣ ዲዛይነሮች እና መሐንዲሶች — ጎን ለጎን።", ledBy: ["አብሮ ላብስን የሚመራው ", " ነው።"] },
   facts: [
     ["4", "በአንድ ጣሪያ ሥር ያሉ ሙያዎች"],
     ["24/7", "የቴሌግራም ድጋፍ"],
@@ -324,7 +324,7 @@ const om: Dict = {
     cta: "Pirojektoota CCTV ilaali",
   },
   theme: { toggle: "Ifaa / dukkana jijjiiri" },
-  team: { label: "Namoota", title: "Harkoota laabicha duuba jiran.", cta: "Garee wajjin wal baradhu", sub: "Hoggantoota, misoomsitoota, dizaayinaroota fi injinaroota — cinaa cinaatti." },
+  team: { label: "Namoota", title: "Harkoota laabicha duuba jiran.", cta: "Garee wajjin wal baradhu", sub: "Hoggantoota, misoomsitoota, dizaayinaroota fi injinaroota — cinaa cinaatti.", ledBy: ["AbroLabs kan hoogganu ", " dha."] },
   facts: [
     ["4", "Ogummaawwan mana tokko jala"],
     ["24/7", "Deeggarsa Telegraam"],

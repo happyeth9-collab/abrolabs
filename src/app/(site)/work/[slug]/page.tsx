@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   return {
     title: p.title_en ?? "Project",
     description: p.summary_en ?? undefined,
+    alternates: { canonical: `/work/${p.slug}` },
     openGraph: { images: p.image_url ? [p.image_url] : undefined },
   };
 }
