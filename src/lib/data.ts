@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { DEFAULT_PROJECTS, DEFAULT_SERVICES, DEFAULT_SETTINGS, DEFAULT_TEAM } from "./defaults";
 import { getServerClient } from "./supabase";
 import type { SiteData, Settings } from "./types";
@@ -9,10 +9,10 @@ export const SITE_TAG = "site";
  * All public content in one cached read. The dashboard calls
  * /api/revalidate after each save, so edits show up right away.
  */
-export async function getSiteData(): Promise<SiteData> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(SITE_TAG);
+export const getSiteData = unstable_cache(loadSiteData, ["site-data"], { revalidate: 3600, tags: [SITE_TAG] });
+
+// (A plain tagged cache instead of "use cache": Cache Components hang on Cloudflare Workers.)
+async function loadSiteData(): Promise<SiteData> {
 
   const sb = getServerClient();
   if (!sb) {

@@ -45,6 +45,9 @@ export const metadata: Metadata = {
   ...(process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION } } : {}),
 };
 
+/** Pages are static and refresh hourly; dashboard saves refresh them at once. */
+export const revalidate = 3600;
+
 export const viewport: Viewport = {
   themeColor: "#f6f5f1",
   width: "device-width",

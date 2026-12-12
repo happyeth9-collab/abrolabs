@@ -43,3 +43,8 @@ next-env.d.ts
 # example env (no secrets) is safe to share
 !.env.example
 *.tsbuildinfo
+
+# cloudflare (OpenNext build output, local wrangler state)
+.open-next
+.wrangler
+.dev.vars*

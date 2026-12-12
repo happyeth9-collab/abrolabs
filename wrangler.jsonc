@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "abrolabs",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // self-reference, required by OpenNext caching
+    { "binding": "WORKER_SELF_REFERENCE", "service": "abrolabs" }
+  ],
+  "kv_namespaces": [
+    // create once: npx wrangler kv namespace create NEXT_INC_CACHE_KV  → paste the id here
+    { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_KV_ID" }
+  ],
+  "d1_databases": [
+    // create once: npx wrangler d1 create abrolabs-tags  → paste the id here
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "abrolabs-tags", "database_id": "REPLACE_WITH_D1_ID" }
+  ],
+  "observability": { "enabled": true }
+}
