@@ -13,12 +13,12 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "abrolabs" }
   ],
   "kv_namespaces": [
-    // create once: npx wrangler kv namespace create NEXT_INC_CACHE_KV  → paste the id here
-    { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_KV_ID" }
+    // page/data cache (created with: wrangler kv namespace create NEXT_INC_CACHE_KV)
+    { "binding": "NEXT_INC_CACHE_KV", "id": "120d1a112c424c0f8d673df6d094dcf9" }
   ],
   "d1_databases": [
-    // create once: npx wrangler d1 create abrolabs-tags  → paste the id here
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "abrolabs-tags", "database_id": "REPLACE_WITH_D1_ID" }
+    // revalidation tags (created with: wrangler d1 create abrolabs-tags)
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "abrolabs-tags", "database_id": "d1caad99-7922-4cf7-a3e9-7ac36efa70ae" }
   ],
   "observability": { "enabled": true }
 }
